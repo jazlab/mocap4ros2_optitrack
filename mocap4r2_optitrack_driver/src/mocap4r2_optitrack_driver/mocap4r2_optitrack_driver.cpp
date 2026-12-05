@@ -128,6 +128,7 @@ void OptitrackDriverNode::process_frame(sFrameOfMocapData* data)
 
   frame_number_++;
   rclcpp::Duration frame_delay = rclcpp::Duration(get_optitrack_latency(data));
+  const auto callback_stamp = now();
 
   std::map<int, std::vector<mocap4r2_msgs::msg::Marker>> marker2rb;
 
@@ -136,7 +137,7 @@ void OptitrackDriverNode::process_frame(sFrameOfMocapData* data)
   // the entire OptiTrack stream.
   {
     mocap4r2_msgs::msg::Markers msg;
-    msg.header_original.stamp = now();
+    msg.header_original.stamp = callback_stamp;
     msg.header_original.frame_id = frame_id_;
     msg.header.stamp = msg.header_original.stamp - frame_delay;
     msg.header.frame_id = frame_id_;
@@ -144,6 +145,7 @@ void OptitrackDriverNode::process_frame(sFrameOfMocapData* data)
     msg.data_received_time = data->CameraDataReceivedTimestamp;
 
     msg.frame_number = frame_number_;
+    identity_pub_->publish(frame_identity(*data, frame_number_, msg.header));
 
     for (int i = 0; i < data->nLabeledMarkers; i++)
     {
@@ -173,7 +175,7 @@ void OptitrackDriverNode::process_frame(sFrameOfMocapData* data)
 
   {
     mocap4r2_msgs::msg::RigidBodies msg_rb;
-    msg_rb.header_original.stamp = now();
+    msg_rb.header_original.stamp = callback_stamp;
     msg_rb.header_original.frame_id = frame_id_;
     msg_rb.header.stamp = msg_rb.header_original.stamp - frame_delay;
     msg_rb.header.frame_id = frame_id_;
@@ -224,6 +226,7 @@ CallbackReturnT OptitrackDriverNode::on_configure(const rclcpp_lifecycle::State&
   // Keep late-joiner catch-up bounded for these 120 Hz streams. A depth of
   // 1000 caused large reliable-delivery bursts that overwhelmed new readers.
   mocap4r2_markers_pub_ = create_publisher<mocap4r2_msgs::msg::Markers>(marker_topic_, rclcpp::QoS(10));
+  identity_pub_ = create_publisher<mocap4r2_optitrack_msgs::msg::FrameIdentity>("optitrack/frame_identity", rclcpp::QoS(10));
   mocap4r2_rigid_body_pub_ = create_publisher<mocap4r2_msgs::msg::RigidBodies>(rb_topic_, rclcpp::QoS(10));
 
   RCLCPP_INFO(get_logger(), "Configured!\n");
@@ -235,6 +238,7 @@ CallbackReturnT OptitrackDriverNode::on_activate(const rclcpp_lifecycle::State& 
 {
   (void)state;
   mocap4r2_markers_pub_->on_activate();
+  identity_pub_->on_activate();
   mocap4r2_rigid_body_pub_->on_activate();
   RCLCPP_INFO(get_logger(), "Activated!\n");
 
@@ -245,6 +249,7 @@ CallbackReturnT OptitrackDriverNode::on_deactivate(const rclcpp_lifecycle::State
 {
   (void)state;
   mocap4r2_markers_pub_->on_deactivate();
+  identity_pub_->on_deactivate();
   mocap4r2_rigid_body_pub_->on_deactivate();
   RCLCPP_INFO(get_logger(), "Deactivated!\n");
 

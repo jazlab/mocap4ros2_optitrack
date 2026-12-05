@@ -31,6 +31,7 @@
 
 #include "mocap4r2_control/ControlledLifecycleNode.hpp"
 #include "mocap4r2_msgs/msg/markers.hpp"
+#include "mocap4r2_optitrack_driver/frame_identity.hpp"
 #include "mocap4r2_msgs/msg/rigid_bodies.hpp"
 
 namespace mocap4r2_optitrack_driver
@@ -88,6 +89,7 @@ protected:
   double large_latency_threshold_;
 
   uint32_t frame_number_{ 0 };
+  rclcpp_lifecycle::LifecyclePublisher<mocap4r2_optitrack_msgs::msg::FrameIdentity>::SharedPtr identity_pub_;
 };
 
 void NATNET_CALLCONV process_frame_callback(sFrameOfMocapData* data, void* pUserData);
