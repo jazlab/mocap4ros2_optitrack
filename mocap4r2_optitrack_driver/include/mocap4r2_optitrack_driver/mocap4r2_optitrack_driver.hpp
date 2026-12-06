@@ -31,6 +31,7 @@
 
 #include "mocap4r2_control/ControlledLifecycleNode.hpp"
 #include "mocap4r2_msgs/msg/markers.hpp"
+#include "mocap4r2_optitrack_driver/frame_gap_counter.hpp"
 #include "mocap4r2_optitrack_driver/frame_identity.hpp"
 #include "mocap4r2_msgs/msg/rigid_bodies.hpp"
 
@@ -89,6 +90,8 @@ protected:
   double large_latency_threshold_;
 
   uint32_t frame_number_{ 0 };
+  FrameGapCounter frame_gaps_;
+  std::chrono::steady_clock::time_point next_source_loss_report_{};
   rclcpp_lifecycle::LifecyclePublisher<mocap4r2_optitrack_msgs::msg::FrameIdentity>::SharedPtr identity_pub_;
 };
 

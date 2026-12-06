@@ -127,6 +127,15 @@ void OptitrackDriverNode::process_frame(sFrameOfMocapData* data)
   }
 
   frame_number_++;
+  frame_gaps_.observe(data->iFrame);
+  const auto steady_now = std::chrono::steady_clock::now();
+  if (steady_now >= next_source_loss_report_) {
+    RCLCPP_INFO(
+      get_logger(), "[OPTITRACK_SOURCE] received=%u missing=%llu discontinuities=%llu",
+      frame_number_, static_cast<unsigned long long>(frame_gaps_.missing),
+      static_cast<unsigned long long>(frame_gaps_.discontinuities));
+    next_source_loss_report_ = steady_now + std::chrono::seconds(1);
+  }
   rclcpp::Duration frame_delay = rclcpp::Duration(get_optitrack_latency(data));
   const auto callback_stamp = now();
 
