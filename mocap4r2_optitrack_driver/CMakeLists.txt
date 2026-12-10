@@ -31,6 +31,7 @@ find_package(rclcpp_lifecycle REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(mocap4r2_msgs REQUIRED)
+find_package(mocap4r2_optitrack_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(mocap4r2_control_msgs REQUIRED)
 find_package(mocap4r2_control REQUIRED)
@@ -41,6 +42,7 @@ set(dependencies
   tf2
   tf2_ros
   mocap4r2_msgs
+  mocap4r2_optitrack_msgs
   mocap4r2_control
   mocap4r2_control_msgs
 )
@@ -116,6 +118,9 @@ if(BUILD_TESTING)
   )
 
   find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(native_frame_identity_test test/native_frame_identity.cpp)
+  target_include_directories(native_frame_identity_test PRIVATE include ${NATNET_INCLUDE_DIR})
+  ament_target_dependencies(native_frame_identity_test mocap4r2_optitrack_msgs)
 endif()
 
 ament_export_include_directories(include)
